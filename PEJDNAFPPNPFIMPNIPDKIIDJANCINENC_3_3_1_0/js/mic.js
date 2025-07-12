@@ -1,0 +1,1 @@
+(()=>{navigator.mediaDevices.getUserMedia({audio:!0}).then((a)=>{a.getAudioTracks()[0].stop(),chrome.extension.getBackgroundPage().checkMicAccess(),window.close()}).catch(()=>{document.getElementById('mic_info').style.display='none',document.getElementById('mic_error').style.display='block'})})();
