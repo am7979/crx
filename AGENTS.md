@@ -1,15 +1,15 @@
 # AGENTS Instructions
 
-این مخزن حاوی چند افزونهٔ کروم است که هر کدام در پوشهٔ جداگانه‌ای قرار دارند. در صورت افزودن هر پوشهٔ جدید (یعنی افزونهٔ جدید)، باید در همین فایل اطلاعات آن افزونه و نسخه‌اش ذکر شود.
+This repository contains several Chrome extensions, each located in its own folder. Whenever you add a new folder (which means a new extension), you must document that extension and its version here.
 
-## قوانین به‌روزرسانی
-1. هر پوشهٔ جدید در ریشهٔ مخزن یک افزونهٔ جداست.
-2. در هر به‌روزرسانی که افزونهٔ جدید اضافه می‌کنید یا نسخهٔ آن را تغییر می‌دهید، این فایل را نیز به‌روز کنید.
-3. جدول زیر فهرست افزونه‌های موجود و نسخهٔ آن‌هاست؛ هنگام اضافه شدن افزونهٔ تازه، یک سطر جدید به این جدول افزوده شود.
+## Update Rules
+1. Each folder at the repository root represents a separate extension.
+2. When you add a new extension or change its version, update this file as well.
+3. The table below lists the current extensions and their versions. Add a new row to the table when you add a new extension.
 
-## فهرست افزونه‌ها
+## List of Extensions
 
-| پوشه (Folder) | نام افزونه (Extension Name) | نسخه (Version) |
-|--------------|----------------------------|----------------|
+| Folder | Extension Name | Version |
+|--------|----------------|---------|
 | ANALELDNIKFGEKCKPCPPEGFEKINEELBB_1_0_22_0 | OVC - One Video Control | 1.0.22 |
 | PEJDNAFPPNPFIMPNIPDKIIDJANCINENC_3_3_1_0 | Skyroom Screen Sharing and Recording | 3.3.1 |
