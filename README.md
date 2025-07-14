@@ -117,4 +117,4 @@ Each extension folder contains its own development environment. To update and te
 
 ## 📄 License
 
-This repository is licensed under the MIT License. See `LICENSE` for details.
+This repository, including all bundled extensions, is licensed under the MIT License. Each extension folder contains a `LICENSE` file with the same text.
