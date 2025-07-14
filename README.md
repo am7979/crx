@@ -25,6 +25,12 @@ A centralized GitHub repository for maintaining, modernizing, and republishing l
 * **extension-\*/**: One folder per extension, isolating codebases and release cycles.
 * **README.md**: High-level guide and contribution workflow.
 
+## Extension Documentation
+
+* [OVC - One Video Control](ANALELDNIKFGEKCKPCPPEGFEKINEELBB_1_0_23_0/README.md)
+* [Skyroom Screen Sharing and Recording](PEJDNAFPPNPFIMPNIPDKIIDJANCINENC_3_3_1_0/README.md)
+
+
 ---
 
 ## 🚀 Getting Started
