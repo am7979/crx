@@ -11,5 +11,5 @@ This repository contains several Chrome extensions, each located in its own fold
 
 | Folder | Extension Name | Version |
 |--------|----------------|---------|
-| ANALELDNIKFGEKCKPCPPEGFEKINEELBB_1_0_22_0 | OVC - One Video Control | 1.0.23 |
+| ANALELDNIKFGEKCKPCPPEGFEKINEELBB_1_0_23_0 | OVC - One Video Control | 1.0.23 |
 | PEJDNAFPPNPFIMPNIPDKIIDJANCINENC_3_3_1_0 | Skyroom Screen Sharing and Recording | 3.3.2 |
