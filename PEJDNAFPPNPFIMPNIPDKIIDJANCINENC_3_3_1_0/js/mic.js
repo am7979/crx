@@ -1,22 +1,23 @@
-(() => {
-    globalThis.Logger = class {
-        constructor(a = !1) {
-            (this.devMode = a), (this.storage = new Storage({ namespace: "errors" }));
-        }
-        setDevMode(a) {
-            this.devMode = a;
-        }
-        debug(...a) {
-            this.devMode && console.trace(...a);
-        }
-        error(...a) {
-            console.error(...a), this.storage.set(Date.now(), formatString(...a));
-        }
-        getAll() {
-            return this.storage.getAll();
-        }
-        clear() {
-            this.storage.clear();
-        }
-    };
-})();
+document.addEventListener("DOMContentLoaded", () => {
+    const info = document.getElementById("mic_info");
+    const error = document.getElementById("mic_error");
+
+    navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+            stream.getTracks().forEach((track) => track.stop());
+            if (info) {
+                info.innerHTML = "<p>Microphone access granted. You may close this tab.</p>";
+            }
+        })
+        .catch((err) => {
+            console.error("Access to microphone denied:", err);
+            if (info) {
+                info.style.display = "none";
+            }
+            if (error) {
+                error.style.display = "block";
+            }
+        });
+});
+
