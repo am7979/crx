@@ -2,14 +2,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const info = document.getElementById("mic_info");
     const error = document.getElementById("mic_error");
 
-    requestUserMedia({ audio: true })
-        .then((stream) => {
+    async function requestMic() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            console.error("getUserMedia on your browser is not supported");
+            if (info) {
+                info.style.display = "none";
+            }
+            if (error) {
+                error.style.display = "block";
+            }
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach((track) => track.stop());
             if (info) {
                 info.innerHTML = "<p>Microphone access granted. You may close this tab.</p>";
             }
-        })
-        .catch((err) => {
+        } catch (err) {
             console.error("Access to microphone denied:", err);
             if (info) {
                 info.style.display = "none";
@@ -17,6 +27,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (error) {
                 error.style.display = "block";
             }
-        });
+        }
+    }
+
+    requestMic();
 });
 

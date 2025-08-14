@@ -85,7 +85,8 @@ var MicAccessGranted;
         chrome.action.setBadgeText({ text: 0 < a ? `${a}` : "" });
     }
     function m(a) {
-        chrome.notifications.create(null, { type: "basic", title: "Error", message: a, contextMessage: "Click for details", iconUrl: "icon/skyroom-icon-128.png", isClickable: !1 });
+        const iconUrl = chrome.runtime.getURL("icon/skyroom-icon-128.png");
+        chrome.notifications.create(null, { type: "basic", title: "Error", message: a, contextMessage: "Click for details", iconUrl, isClickable: !1 });
         const b = new Audio();
         (b.src = chrome.runtime.getURL("sound/notify.mp3")), b.play();
     }
