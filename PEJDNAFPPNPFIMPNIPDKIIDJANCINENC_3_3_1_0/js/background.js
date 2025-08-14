@@ -93,35 +93,54 @@ var MicAccessGranted;
     const n = {};
     let o, p;
     const q = new Logger();
-    chrome.runtime.onMessage.addListener((a, b, f) => {
-        if (b.id !== chrome.runtime.id) return !1;
-        let g,
-            h = a;
-        return (
-            "object" == typeof a && ((h = a.command), (g = a.options)),
-            "getVersion" === h
-                ? (f({ version: chrome.runtime.getManifest().version }), !1)
-                : "captureScreen" === h
-                ? ((b.tab.url = b.url),
-                  chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab"], b.tab, (a, b) => {
-                      f({ streamId: a, audio: b.canRequestAudioTrack });
-                  }),
-                  !0)
-                : "captureScreenWithAudio" === h
-                ? ((b.tab.url = b.url),
-                  chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab", "audio"], b.tab, (a, b) => {
-                      f({ streamId: a, audio: b.canRequestAudioTrack });
-                  }),
-                  !0)
-                : "startRecord" === h ||
-                  ("stopRecord" === h
-                      ? !!c(b.tab.id, g) || (f({ type: h, message: "The tab is not being captured." }), !1)
-                      : "pauseRecord" === h
-                      ? !!d(b.tab.id) || (f({ type: h, message: "The tab is not being captured." }), !1)
-                      : "resumeRecord" === h
-                      ? !!e(b.tab.id) || (f({ type: h, message: "The tab is not being captured." }), !1)
-                      : (q.debug('unknown command "%s"', h), f({ error: "Invalid request" }), !1))
-        );
+    chrome.runtime.onMessage.addListener((s, t, u) => {
+        if (t.id !== chrome.runtime.id) return !1;
+        let v,
+            w = s;
+        "object" == typeof s && ((w = s.command || s.type), (v = s.options || s));
+        switch (w) {
+            case "getVersion":
+                return u({ version: chrome.runtime.getManifest().version }), !1;
+            case "captureScreen":
+                return (
+                    (t.tab.url = t.url),
+                    chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab"], t.tab, (a, b) => {
+                        u({ streamId: a, audio: b.canRequestAudioTrack });
+                    }),
+                    !0
+                );
+            case "captureScreenWithAudio":
+                return (
+                    (t.tab.url = t.url),
+                    chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab", "audio"], t.tab, (a, b) => {
+                        u({ streamId: a, audio: b.canRequestAudioTrack });
+                    }),
+                    !0
+                );
+            case "get-capture":
+                return u(n[(v && v.tabId) || (t.tab && t.tab.id)]), !1;
+            case "get-settings":
+                return u({ settings: p.getAll(), mic: MicAccessGranted }), !1;
+            case "set-setting":
+                return p.set(v.key, v.value), u({ success: !0 }), !1;
+            case "startRecord":
+                return (
+                    b(v.tab || t.tab, v)
+                        .then(u)
+                        .catch((a) => {
+                            u({ error: a.message });
+                        }),
+                    !0
+                );
+            case "stopRecord":
+                return u({ result: c((v && v.tabId) || (t.tab && t.tab.id), v) }), !1;
+            case "pauseRecord":
+                return u({ result: d((v && v.tabId) || (t.tab && t.tab.id)) }), !1;
+            case "resumeRecord":
+                return u({ result: e((v && v.tabId) || (t.tab && t.tab.id)) }), !1;
+            default:
+                return q.debug('unknown command "%s"', w), u({ error: "Invalid request" }), !1;
+        }
     }),
         chrome.tabs.onRemoved.addListener((a) => {
             c(a);

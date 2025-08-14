@@ -5,46 +5,48 @@ document.addEventListener("DOMContentLoaded", () => {
             l("btn_options").addEventListener("click", () => {
                 chrome.runtime.openOptionsPage();
             });
-        const a = q.getAll();
-        !1 !== a.captureMic && p.MicAccessGranted ? r.$btnMic.addClass("active") : r.$btnMic.removeClass("active"),
+        const a = q;
+        !1 !== a.captureMic && v ? r.$btnMic.addClass("active") : r.$btnMic.removeClass("active"),
             !1 === a.captureAudio ? r.$btnAudio.removeClass("active") : r.$btnAudio.addClass("active"),
             !1 === a.captureScreen ? r.$btnScreen.removeClass("active") : r.$btnScreen.addClass("active"),
             g();
     }
     function b(a) {
-        const d = a || p.getCapture(t.id);
-        if (!d || !d.record) return void c();
-        (r.$btnMic.disabled = !0), (r.$btnAudio.disabled = !0), (r.$btnScreen.disabled = !0);
-        const e = d.record;
-        switch (e.state) {
-            case o.Starting:
-                s = setTimeout(b, 1e3);
-                break;
-            case o.Recording: {
-                r.$btnStart.hide(), r.$btnStop.show(), r.$btnPause.show(), r.$title.hide(), r.$timer.show(), r.$timer.removeClass("blinker");
-                const a = Date.now();
-                (r.$timer.innerHTML = formatSeconds((e.duration + (a - (e.startTime || a))) / 1e3)), (s = setTimeout(b, 1e3));
-                break;
-            }
-            case o.Paused:
-                r.$btnStart.hide(),
-                    r.$btnStop.show(),
-                    r.$btnPause.hide(),
-                    r.$btnResume.show(),
-                    r.$title.hide(),
-                    r.$timer.show(),
-                    r.$timer.addClass("blinker"),
-                    (r.$timer.innerHTML = formatSeconds(e.duration / 1e3)),
-                    (s = setTimeout(b, 1e3));
-                break;
-            case o.Stopped:
-                c();
-                break;
-            case o.Failed:
-                r.$timer.hide(), r.$error.show();
-                break;
-            default:
+        const d = (d) => {
+            if (!d || !d.record) return void c();
+            (r.$btnMic.disabled = !0), (r.$btnAudio.disabled = !0), (r.$btnScreen.disabled = !0);
+            const e = d.record;
+            switch (e.state) {
+                case o.Starting:
+                    s = setTimeout(b, 1e3);
+                    break;
+                case o.Recording: {
+                    r.$btnStart.hide(), r.$btnStop.show(), r.$btnPause.show(), r.$title.hide(), r.$timer.show(), r.$timer.removeClass("blinker");
+                    const a = Date.now();
+                    (r.$timer.innerHTML = formatSeconds((e.duration + (a - (e.startTime || a))) / 1e3)), (s = setTimeout(b, 1e3));
+                    break;
+                }
+                case o.Paused:
+                    r.$btnStart.hide(),
+                        r.$btnStop.show(),
+                        r.$btnPause.hide(),
+                        r.$btnResume.show(),
+                        r.$title.hide(),
+                        r.$timer.show(),
+                        r.$timer.addClass("blinker"),
+                        (r.$timer.innerHTML = formatSeconds(e.duration / 1e3)),
+                        (s = setTimeout(b, 1e3));
+                    break;
+                case o.Stopped:
+                    c();
+                    break;
+                case o.Failed:
+                    r.$timer.hide(), r.$error.show();
+                    break;
+                default:
         }
+        };
+        a ? d(a) : chrome.runtime.sendMessage({ type: "get-capture", options: { tabId: t.id } }, d);
     }
     function c() {
         (r.$btnMic.disabled = !1),
@@ -59,23 +61,33 @@ document.addEventListener("DOMContentLoaded", () => {
             (r.$timer.innerHTML = ""),
             r.$title.show();
     }
+    function w() {
+        return navigator.mediaDevices
+            .getUserMedia({ audio: !0 })
+            .then((a) => {
+                a.getAudioTracks()[0].stop(), (v = !0);
+            });
+    }
     function d() {
         this.hasClass("active")
-            ? (this.removeClass("active"), q.set("captureMic", !1))
-            : p
-                  .checkMicAccess()
+            ? (this.removeClass("active"), (q.captureMic = !1), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureMic", value: !1 } }))
+            : w()
                   .then(() => {
-                      this.addClass("active"), q.set("captureMic", !0);
+                      this.addClass("active"), (q.captureMic = !0), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureMic", value: !0 } });
                   })
                   .catch(() => {
                       chrome.tabs.create({ url: "mic.html" });
                   });
     }
     function e() {
-        this.toggleClass("active"), q.set("captureAudio", this.hasClass("active")), g();
+        this.toggleClass("active");
+        const a = this.hasClass("active");
+        (q.captureAudio = a), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureAudio", value: a } }), g();
     }
     function f() {
-        this.toggleClass("active"), q.set("captureScreen", this.hasClass("active")), g();
+        this.toggleClass("active");
+        const a = this.hasClass("active");
+        (q.captureScreen = a), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureScreen", value: a } }), g();
     }
     function g() {
         r.$btnStart.disabled = !(r.$btnAudio.hasClass("active") || r.$btnScreen.hasClass("active"));
@@ -85,28 +97,30 @@ document.addEventListener("DOMContentLoaded", () => {
             (r.$btnAudio.disabled = !0),
             (r.$btnScreen.disabled = !0),
             (r.$btnStart.disabled = !0),
-            p
-                .startRecord(t, { video: r.$btnScreen.hasClass("active"), audio: r.$btnAudio.hasClass("active"), mic: r.$btnMic.hasClass("active") })
-                .then((a) => {
-                    (u = !0), b(a);
-                })
-                .catch(() => {
-                    r.$error.show();
-                });
+            chrome.runtime.sendMessage(
+                {
+                    command: "startRecord",
+                    options: {
+                        tab: t,
+                        video: r.$btnScreen.hasClass("active"),
+                        audio: r.$btnAudio.hasClass("active"),
+                        mic: r.$btnMic.hasClass("active"),
+                    },
+                },
+                (a) => {
+                    a && !a.error ? ((u = !0), b(a)) : r.$error.show();
+                }
+            );
     }
     function i() {
         (u = !1), (r.$btnStop.disabled = !0), (r.$btnPause.disabled = !0);
-        try {
-            p.stopRecord(t.id);
-        } catch (a) {
-            clearTimeout(s), r.$timer.hide(), r.$error.show();
-        }
+        chrome.runtime.sendMessage({ command: "stopRecord", options: { tabId: t.id } });
     }
     function j() {
-        p.pauseRecord(t.id), r.$btnPause.hide(), r.$btnResume.show(), r.$timer.addClass("blinker");
+        chrome.runtime.sendMessage({ command: "pauseRecord", options: { tabId: t.id } }), r.$btnPause.hide(), r.$btnResume.show(), r.$timer.addClass("blinker");
     }
     function k() {
-        p.resumeRecord(t.id), r.$btnResume.hide(), r.$btnPause.show(), r.$timer.removeClass("blinker");
+        chrome.runtime.sendMessage({ command: "resumeRecord", options: { tabId: t.id } }), r.$btnResume.hide(), r.$btnPause.show(), r.$timer.removeClass("blinker");
     }
     (function () {
         (Element.prototype.show = function () {
@@ -136,12 +150,12 @@ document.addEventListener("DOMContentLoaded", () => {
         n = m.split(".")[0];
     if (57 > n) return l("message").removeClass("hidden"), void document.querySelector("footer").remove();
     const o = { Stopped: 0, Starting: 1, Stopping: 2, Recording: 3, Paused: 4, Failed: 5 },
-        p = chrome.runtime.getBackgroundPage(),
-        q = p.Settings,
+        q = {},
         r = {};
     let s,
         t,
-        u = !1;
+        u = !1,
+        v = !1;
     (function () {
         (r.$btnStart = l("btn_start")),
             (r.$btnStop = l("btn_stop")),
@@ -161,7 +175,15 @@ document.addEventListener("DOMContentLoaded", () => {
             (r.$btnAudio.onclick = e.bind(r.$btnAudio)),
             (r.$btnScreen.onclick = f.bind(r.$btnScreen)),
             chrome.tabs.query({ active: !0, currentWindow: !0 }, (b) => {
-                b.length && ((t = b[0]), a());
+                b.length &&
+                    ((t = b[0]),
+                    chrome.runtime.sendMessage({ type: "get-settings" }, (c) => {
+                        (q.captureMic = c.settings.captureMic),
+                            (q.captureAudio = c.settings.captureAudio),
+                            (q.captureScreen = c.settings.captureScreen),
+                            (v = c.mic),
+                            a();
+                    }));
             });
     })();
 });
