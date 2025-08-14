@@ -23,7 +23,7 @@
                             j = g[0];
                         if ((a.video && (e.push(i), h.addTrack(i)), a.audio && ((this.tabStream = d), e.push(j), !a.mic && h.addTrack(j)), a.mic))
                             try {
-                                const d = await navigator.mediaDevices.getUserMedia({ audio: !0 }),
+                                const d = await requestUserMedia({ audio: !0 }),
                                     f = d.getAudioTracks()[0];
                                 if ((e.push(f), a.audio)) {
                                     const a = new AudioContext(),
@@ -71,7 +71,7 @@
                                     (i.audio = {
                                         mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: h },
                                     });
-                                g(await navigator.mediaDevices.getUserMedia(i));
+                                g(await requestUserMedia(i));
                             } catch (a) {
                                 c(a);
                             }

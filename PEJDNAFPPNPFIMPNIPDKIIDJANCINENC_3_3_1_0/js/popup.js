@@ -62,11 +62,9 @@ document.addEventListener("DOMContentLoaded", () => {
             r.$title.show();
     }
     function w() {
-        return navigator.mediaDevices
-            .getUserMedia({ audio: !0 })
-            .then((a) => {
-                a.getAudioTracks()[0].stop(), (v = !0);
-            });
+        return requestUserMedia({ audio: !0 }).then((a) => {
+            a.getAudioTracks()[0].stop(), (v = !0);
+        });
     }
     function d() {
         this.hasClass("active")

@@ -2,8 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const info = document.getElementById("mic_info");
     const error = document.getElementById("mic_error");
 
-    navigator.mediaDevices
-        .getUserMedia({ audio: true })
+    requestUserMedia({ audio: true })
         .then((stream) => {
             stream.getTracks().forEach((track) => track.stop());
             if (info) {

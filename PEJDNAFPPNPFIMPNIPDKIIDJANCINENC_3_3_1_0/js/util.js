@@ -17,3 +17,18 @@ function formatString(a, ...b) {
     for (c; c < b.length; c++) d += ` ${b[c]}`;
     return d;
 }
+
+function requestUserMedia(a) {
+    const b = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    if (b) return navigator.mediaDevices.getUserMedia(a);
+    const c =
+        navigator.getUserMedia ||
+        navigator.webkitGetUserMedia ||
+        navigator.mozGetUserMedia ||
+        navigator.msGetUserMedia;
+    return c
+        ? new Promise((d, e) => {
+              c.call(navigator, a, d, e);
+          })
+        : Promise.reject(new Error("getUserMedia is not supported"));
+}
