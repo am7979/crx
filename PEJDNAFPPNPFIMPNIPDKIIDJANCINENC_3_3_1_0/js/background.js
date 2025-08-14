@@ -186,17 +186,18 @@ var MicAccessGranted;
             id: "show-recorded-videos",
             title: "Show recorded videos",
             contexts: ["action"],
-            onclick: () => {
-                chrome.tabs.create({ url: "videos.html" });
-            },
         }),
         chrome.contextMenus.create({
             id: "show-error-log",
             title: "Show error log",
             contexts: ["action"],
-            onclick: () => {
+        }),
+        chrome.contextMenus.onClicked.addListener((info) => {
+            if (info.menuItemId === "show-recorded-videos") {
+                chrome.tabs.create({ url: "videos.html" });
+            } else if (info.menuItemId === "show-error-log") {
                 chrome.tabs.create({ url: "errors.html" });
-            },
+            }
         }),
         a().catch(() => {}),
         (globalThis.Settings = p),
