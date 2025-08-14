@@ -1,1 +1,22 @@
-(()=>{navigator.mediaDevices.getUserMedia({audio:!0}).then((a)=>{a.getAudioTracks()[0].stop(),chrome.runtime.getBackgroundPage().checkMicAccess(),window.close()}).catch(()=>{document.getElementById('mic_info').style.display='none',document.getElementById('mic_error').style.display='block'})})();
+(() => {
+    globalThis.Logger = class {
+        constructor(a = !1) {
+            (this.devMode = a), (this.storage = new Storage({ namespace: "errors" }));
+        }
+        setDevMode(a) {
+            this.devMode = a;
+        }
+        debug(...a) {
+            this.devMode && console.trace(...a);
+        }
+        error(...a) {
+            console.error(...a), this.storage.set(Date.now(), formatString(...a));
+        }
+        getAll() {
+            return this.storage.getAll();
+        }
+        clear() {
+            this.storage.clear();
+        }
+    };
+})();

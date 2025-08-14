@@ -3,7 +3,7 @@
             61: (t, a, o) => {
                 "use strict";
                 var e = o(645);
-                o.n(e)()(function(t) {
+                o.n(e)()(function (t) {
                     return t[1];
                 }).push([
                     t.id,
@@ -13,19 +13,17 @@
             },
             645: (t) => {
                 "use strict";
-                t.exports = function(t) {
+                t.exports = function (t) {
                     var a = [];
                     return (
-                        (a.toString = function() {
-                            return this.map(function(a) {
+                        (a.toString = function () {
+                            return this.map(function (a) {
                                 var o = t(a);
                                 return a[2] ? "@media ".concat(a[2], " {").concat(o, "}") : o;
                             }).join("");
                         }),
-                        (a.i = function(t, o, e) {
-                            "string" == typeof t && (t = [
-                                [null, t, ""]
-                            ]);
+                        (a.i = function (t, o, e) {
+                            "string" == typeof t && (t = [[null, t, ""]]);
                             var n = {};
                             if (e)
                                 for (var r = 0; r < this.length; r++) {
@@ -34,12 +32,7 @@
                                 }
                             for (var p = 0; p < t.length; p++) {
                                 var c = [].concat(t[p]);
-                                (e && n[c[0]]) ||
-                                (o &&
-                                    (c[2] ?
-                                        (c[2] = "".concat(o, " and ").concat(c[2])) :
-                                        (c[2] = o)),
-                                    a.push(c));
+                                (e && n[c[0]]) || (o && (c[2] ? (c[2] = "".concat(o, " and ").concat(c[2])) : (c[2] = o)), a.push(c));
                             }
                         }),
                         a
@@ -97,24 +90,27 @@
         if (a[e]) return a[e].exports;
         var n = (a[e] = {
             id: e,
-            exports: {}
+            exports: {},
         });
-        return (t[e](n, n.exports, o), n.exports);
+        return t[e](n, n.exports, o), n.exports;
     }
-    ((o.n = (t) => {
-            var a = t && t.__esModule ? () => t.default : () => t;
-            return (o.d(a, {
-                a
-            }), a);
-        }),
+    (o.n = (t) => {
+        var a = t && t.__esModule ? () => t.default : () => t;
+        return (
+            o.d(a, {
+                a,
+            }),
+            a
+        );
+    }),
         (o.d = (t, a) => {
             for (var e in a)
                 o.o(a, e) &&
-                !o.o(t, e) &&
-                Object.defineProperty(t, e, {
-                    enumerable: !0,
-                    get: a[e]
-                });
+                    !o.o(t, e) &&
+                    Object.defineProperty(t, e, {
+                        enumerable: !0,
+                        get: a[e],
+                    });
         }),
         (o.o = (t, a) => Object.prototype.hasOwnProperty.call(t, a)),
         (() => {
@@ -141,22 +137,7 @@
                 x = o.n(b),
                 L = o(116),
                 H = o.n(L);
-            (m(),
-                n(),
-                a(),
-                s(),
-                c(),
-                c(),
-                d(),
-                d(),
-                H(),
-                h(),
-                u(),
-                f(),
-                x(),
-                f(),
-                x(),
-                o(61));
+            m(), n(), a(), s(), c(), c(), d(), d(), H(), h(), u(), f(), x(), f(), x(), o(61);
             const M = {
                 speedJump: 0.25,
                 volumeJump: 0.1,
@@ -203,61 +184,69 @@
 
             function _(t) {
                 const a = chrome.extension.getURL(`${t}.html`);
-                chrome.tabs.query({
-                    url: a
-                }, function(t) {
-                    t.length ?
-                        chrome.tabs.update(t[0].id, {
-                            active: !0
-                        }) :
-                        chrome.tabs.create({
-                            url: a
-                        });
-                });
+                chrome.tabs.query(
+                    {
+                        url: a,
+                    },
+                    function (t) {
+                        t.length
+                            ? chrome.tabs.update(t[0].id, {
+                                  active: !0,
+                              })
+                            : chrome.tabs.create({
+                                  url: a,
+                              });
+                    }
+                );
             }
-            ((Z = window),
+            (Z = window),
                 (A = document),
                 (k = "script"),
-                Z.chrome.runtime.onInstalled.addListener(function(t) {
-                    if ((console.log({
-                            details: t
-                        }), "install" == t.reason)) {
+                Z.chrome.runtime.onInstalled.addListener(function (t) {
+                    if (
+                        (console.log({
+                            details: t,
+                        }),
+                        "install" == t.reason)
+                    ) {
                         const t = new Date();
-                        (chrome.storage.sync.set({
-                                    installedDateAndTime: t,
-                                    properties: M
-                                },
-                                function() {},
-                            ),
+                        chrome.storage.sync.set(
+                            {
+                                installedDateAndTime: t,
+                                properties: M,
+                            },
+                            function () {}
+                        ),
                             chrome.tabs.create({
                                 url: "https://www.onevideocontrol.com/thank-you",
-                            }));
+                            });
                     } else
                         "update" == t.reason &&
-                        new Promise((t, a) => {
-                            try {
-                                chrome.storage.sync.get("properties", function(a) {
-                                    const o = a.properties || {};
-                                    t(Object.assign({}, M, o));
-                                });
-                            } catch (t) {
-                                a(t);
-                            }
-                        }).then((t) => {
-                            const a = new Date();
-                            (chrome.storage.sync.set({
+                            new Promise((t, a) => {
+                                try {
+                                    chrome.storage.sync.get("properties", function (a) {
+                                        const o = a.properties || {};
+                                        t(Object.assign({}, M, o));
+                                    });
+                                } catch (t) {
+                                    a(t);
+                                }
+                            }).then((t) => {
+                                const a = new Date();
+                                chrome.storage.sync.set(
+                                    {
                                         lastUpdate: a,
                                         properties: Object.assign({}, M, t),
                                         sawWhatIsNew: !1,
                                     },
-                                    function() {},
+                                    function () {}
                                 ),
-                                chrome.action.setIcon({
-                                    path: "/images/one-video-control-updated_white_blue.png",
-                                }));
-                        });
+                                    chrome.action.setIcon({
+                                        path: "/images/one-video-control-updated_white_blue.png",
+                                    });
+                            });
                 }),
-                chrome.runtime.onMessage.addListener(function(t) {
+                chrome.runtime.onMessage.addListener(function (t) {
                     switch (t.type) {
                         case "openSettingsPage":
                             _("settings");
@@ -275,25 +264,22 @@
                             break;
                         case "gaEvent": {
                             const {
-                                eventData: {
-                                    category: a = "content-script",
-                                    action: o = "button-interaction",
-                                    label: e,
-                                    value: n,
-                                    fieldsObject: r,
-                                },
+                                eventData: { category: a = "content-script", action: o = "button-interaction", label: e, value: n, fieldsObject: r },
                             } = t;
                             ga("send", "event", a, o, e, n, r);
                             break;
                         }
                         case "sawWhatIsNew":
-                            (chrome.storage.sync.set({
-                                    sawWhatIsNew: !0
-                                }, function() {}),
+                            chrome.storage.sync.set(
+                                {
+                                    sawWhatIsNew: !0,
+                                },
+                                function () {}
+                            ),
                                 chrome.action.setIcon({
                                     path: "/images/one-video-control-128.png",
-                                }));
+                                });
                     }
-                }));
-        })());
+                });
+        })();
 })();
