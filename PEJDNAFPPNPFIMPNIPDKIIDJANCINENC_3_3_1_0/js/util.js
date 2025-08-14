@@ -19,16 +19,20 @@ function formatString(a, ...b) {
 }
 
 function requestUserMedia(a) {
-    const b = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-    if (b) return navigator.mediaDevices.getUserMedia(a);
-    const c =
+    const modern = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    if (modern) {
+        return navigator.mediaDevices.getUserMedia(a);
+    }
+    const legacy =
         navigator.getUserMedia ||
         navigator.webkitGetUserMedia ||
         navigator.mozGetUserMedia ||
         navigator.msGetUserMedia;
-    return c
-        ? new Promise((d, e) => {
-              c.call(navigator, a, d, e);
-          })
-        : Promise.reject(new Error("getUserMedia is not supported"));
+    if (legacy) {
+        return new Promise((d, e) => {
+            legacy.call(navigator, a, d, e);
+        });
+    }
+    console.error("getUserMedia on your browser is not supported");
+    return Promise.reject(new Error("getUserMedia is not supported"));
 }

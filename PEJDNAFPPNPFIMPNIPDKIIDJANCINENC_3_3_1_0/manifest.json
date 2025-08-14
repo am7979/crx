@@ -13,7 +13,9 @@
     "unlimitedStorage",
     "contextMenus",
     "downloads",
-    "notifications"
+    "notifications",
+    "audio",
+    "microphone"
   ],
   "update_url": "https://clients2.google.com/service/update2/crx",
   "version": "3.3.2",
@@ -51,5 +53,16 @@
   "action": {
     "default_icon": "icon/skyroom-icon-16.png",
     "default_popup": "popup.html"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icon/*",
+        "img/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
