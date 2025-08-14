@@ -2,8 +2,7 @@ var MicAccessGranted;
 (() => {
     function a() {
         return new Promise((a, b) => {
-            navigator.mediaDevices
-                .getUserMedia({ audio: !0 })
+            requestUserMedia({ audio: !0 })
                 .then((b) => {
                     b.getAudioTracks()[0].stop(), (MicAccessGranted = !0), a();
                 })
