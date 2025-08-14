@@ -12,8 +12,8 @@
                     f = { audio: a.audio, video: a.video };
                 (this.options.audio = a.audio),
                     (this.options.video = a.video),
-                    a.video && (f.videoConstraints = { mandatory: { chromeMediaSource: "tab", maxWidth: d.width, maxHeight: d.height } }),
-                    chrome.tabCapture.capture(f, async (d) => {
+                    a.video && (f.videoConstraints = { mandatory: { chromeMediaSource: "tab", maxWidth: d.width, maxHeight: d.height } });
+                const g = async (d) => {
                         if (chrome.runtime.lastError) return void c(chrome.runtime.lastError);
                         const f = d.getVideoTracks(),
                             g = d.getAudioTracks();
@@ -28,8 +28,8 @@
                                 if ((e.push(f), a.audio)) {
                                     const a = new AudioContext(),
                                         b = a.createMediaStreamDestination(),
-                                        c = new MediaStream([j]);
-                                    a.createMediaStreamSource(c).connect(b), a.createMediaStreamSource(d).connect(b), (h.audioCtx = a), h.addTrack(b.stream.getTracks()[0]);
+                                        k = new MediaStream([j]);
+                                    a.createMediaStreamSource(k).connect(b), a.createMediaStreamSource(d).connect(b), (h.audioCtx = a), h.addTrack(b.stream.getTracks()[0]);
                                 } else h.addTrack(f);
                                 this.tracks = e;
                                 try {
@@ -50,7 +50,33 @@
                             }
                             b();
                         }
-                    });
+                    };
+                    if ("function" == typeof chrome.tabCapture.capture)
+                        chrome.tabCapture.capture(f, g);
+                    else if ("function" == typeof chrome.tabCapture.getMediaStreamId)
+                        chrome.tabCapture.getMediaStreamId({ targetTabId: d.id }, async (h) => {
+                            if (chrome.runtime.lastError) return void c(chrome.runtime.lastError);
+                            try {
+                                const i = {};
+                                a.video &&
+                                    (i.video = {
+                                        mandatory: {
+                                            chromeMediaSource: "tab",
+                                            chromeMediaSourceId: h,
+                                            maxWidth: d.width,
+                                            maxHeight: d.height,
+                                        },
+                                    });
+                                a.audio &&
+                                    (i.audio = {
+                                        mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: h },
+                                    });
+                                g(await navigator.mediaDevices.getUserMedia(i));
+                            } catch (a) {
+                                c(a);
+                            }
+                        });
+                    else c(new Error("tabCapture API is not available."));
             });
         }
         recordStream(a) {
