@@ -138,6 +138,18 @@ var MicAccessGranted;
                 return u({ result: d((v && v.tabId) || (t.tab && t.tab.id)) }), !1;
             case "resumeRecord":
                 return u({ result: e((v && v.tabId) || (t.tab && t.tab.id)) }), !1;
+            case "get-records":
+                return u({ records: o.getAll() }), !1;
+            case "remove-records":
+                if (Array.isArray(v.uids)) {
+                    v.uids.forEach((a) => {
+                        o.remove(a, !1);
+                    });
+                    return o.save().then(() => {
+                        l(), u({ success: !0 });
+                    }), !0;
+                }
+                return u({ success: !1 }), !1;
             default:
                 return q.debug('unknown command "%s"', w), u({ error: "Invalid request" }), !1;
         }

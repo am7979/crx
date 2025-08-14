@@ -34,11 +34,13 @@ document.addEventListener("DOMContentLoaded", () => {
             b.checked = a;
         });
     }
-    const d = chrome.runtime.getBackgroundPage(),
-        e = document.getElementById("videos"),
-        f = d.Records.getAll();
-    Object.keys(f).forEach((b) => {
-        e.appendChild(a(b, f[b]));
+    const e = document.getElementById("videos");
+    let f = {};
+    chrome.runtime.sendMessage({ type: "get-records" }, (b = {}) => {
+        (f = b.records || {}),
+            Object.keys(f).forEach((c) => {
+                e.appendChild(a(c, f[c]));
+            });
     });
     let g;
     const h = window.requestFileSystem || window.webkitRequestFileSystem;
@@ -52,20 +54,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const j = document.getElementById("btnDelete");
     j.addEventListener("click", function () {
         const a = document.querySelectorAll("input[name=check]:checked");
-        0 === a.length ||
-            (confirm("Are you sure you want to delete selected video(s)?") &&
-                (a.forEach((a) => {
-                    if (a.value) {
-                        const b = f[a.value];
-                        b &&
-                            (b.filename &&
-                                g.root.getFile(b.filename, {}, (a) => {
-                                    a.remove(() => {});
-                                }),
-                            d.Records.remove(a.value, !1));
-                    }
-                }),
-                d.Records.save().then(d.updateBadge),
-                window.location.reload()));
+        if (0 === a.length) return;
+        if (confirm("Are you sure you want to delete selected video(s)?")) {
+            const b = [];
+            a.forEach((a) => {
+                if (a.value) {
+                    const c = f[a.value];
+                    c &&
+                        (c.filename &&
+                            g.root.getFile(c.filename, {}, (a) => {
+                                a.remove(() => {});
+                            }),
+                        b.push(a.value));
+                }
+            });
+            chrome.runtime.sendMessage({ type: "remove-records", uids: b }, () => {
+                window.location.reload();
+            });
+        }
     });
 });
