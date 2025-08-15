@@ -1,13 +1,21 @@
-var MicAccessGranted;
+var MicAccessGranted = !1;
 (() => {
     function a() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            MicAccessGranted = !1;
+            return Promise.resolve();
+        }
         return new Promise((a, b) => {
             requestUserMedia({ audio: !0 })
                 .then((b) => {
-                    b.getAudioTracks()[0].stop(), (MicAccessGranted = !0), a();
+                    b.getAudioTracks()[0].stop();
+                    MicAccessGranted = !0;
+                    a();
                 })
                 .catch((a) => {
-                    q.error("Access to mic denied.", a.message), (MicAccessGranted = !1), b(a);
+                    q.error("Access to mic denied.", a.message);
+                    MicAccessGranted = !1;
+                    b(a);
                 });
         });
     }
