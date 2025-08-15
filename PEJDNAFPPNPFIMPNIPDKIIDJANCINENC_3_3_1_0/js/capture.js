@@ -38,15 +38,26 @@
                                     c(a);
                                 }
                                 b();
-                            } catch (b) {
-                                (MicAccessGranted = !1), (a.mic = !1), c(new Error(`Access to mic failed: ${b.message}`));
+                            } catch (err) {
+                                // If microphone access fails or is unsupported,
+                                // disable mic recording but continue with the
+                                // available streams instead of rejecting.
+                                MicAccessGranted = !1;
+                                a.mic = !1;
+                                this.tracks = e;
+                                try {
+                                    this.recordStream(h);
+                                } catch (a) {
+                                    return c(a);
+                                }
+                                b();
                             }
                         else {
                             this.tracks = e;
                             try {
                                 this.recordStream(h);
                             } catch (a) {
-                                c(a);
+                                return c(a);
                             }
                             b();
                         }

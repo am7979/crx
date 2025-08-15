@@ -33,6 +33,8 @@ function requestUserMedia(a) {
             legacy.call(navigator, a, d, e);
         });
     }
-    console.error("getUserMedia on your browser is not supported");
+    // In some contexts (such as background service workers) `getUserMedia`
+    // is not available. Warn and reject so callers can gracefully fall back.
+    console.warn("getUserMedia is not supported in this context");
     return Promise.reject(new Error("getUserMedia is not supported"));
 }
