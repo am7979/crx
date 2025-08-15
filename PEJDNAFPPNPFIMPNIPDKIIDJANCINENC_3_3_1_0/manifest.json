@@ -13,7 +13,8 @@
     "unlimitedStorage",
     "contextMenus",
     "downloads",
-    "notifications"
+    "notifications",
+    "audioCapture"
   ],
   "update_url": "https://clients2.google.com/service/update2/crx",
   "version": "3.3.2",
