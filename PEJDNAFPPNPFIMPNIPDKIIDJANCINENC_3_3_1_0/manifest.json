@@ -59,7 +59,10 @@
     {
       "resources": [
         "icon/*",
-        "img/*"
+        "img/*",
+        "sound/*",
+        "offscreen.html",
+        "js/offscreen.js"
       ],
       "matches": [
         "<all_urls>"
