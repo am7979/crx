@@ -98,11 +98,13 @@
         }
         started() {
             if (this.tabStream) {
-                const a = chrome.runtime.getBackgroundPage().Settings;
-                if ("yes" !== a.get("muteTab")) {
-                    const a = document.createElement("audio");
-                    (a.srcObject = this.tabStream), a.play().then();
-                }
+                chrome.storage.sync.get("settings", (b) => {
+                    const a = (b.settings || {}).muteTab;
+                    if ("yes" !== a) {
+                        const c = document.createElement("audio");
+                        (c.srcObject = this.tabStream), c.play().then();
+                    }
+                });
             }
             this.onstart(this.tab.id);
         }
