@@ -82,10 +82,19 @@ document.addEventListener("DOMContentLoaded", () => {
         const a = this.hasClass("active");
         (q.captureAudio = a), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureAudio", value: a } }), g();
     }
-    function f() {
+    async function f() {
         this.toggleClass("active");
         const a = this.hasClass("active");
-        (q.captureScreen = a), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureScreen", value: a } }), g();
+        (q.captureScreen = a), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureScreen", value: a } });
+        if (a)
+            try {
+                const b = await navigator.mediaDevices.getDisplayMedia({ video: !0, audio: !0 });
+                chrome.runtime.sendMessage({ type: "register-stream", options: { tabId: t.id, streamId: b.id } });
+                b.getTracks().forEach((a) => a.stop());
+            } catch (b) {
+                this.removeClass("active"), (q.captureScreen = !1);
+            }
+        g();
     }
     function g() {
         r.$btnStart.disabled = !(r.$btnAudio.hasClass("active") || r.$btnScreen.hasClass("active"));

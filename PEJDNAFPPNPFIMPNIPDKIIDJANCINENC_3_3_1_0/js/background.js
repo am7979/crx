@@ -129,6 +129,7 @@ var MicAccessGranted;
     }
     let o, p;
     const q = new Logger();
+    const displayStreams = {};
     chrome.runtime.onMessage.addListener((s, t, u) => {
         if (t.id !== chrome.runtime.id) return !1;
         let v,
@@ -137,21 +138,11 @@ var MicAccessGranted;
         switch (w) {
             case "getVersion":
                 return u({ version: chrome.runtime.getManifest().version }), !1;
-            case "captureScreen":
+            case "register-stream":
                 return (
-                    (t.tab.url = t.url),
-                    chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab"], t.tab, (a, b) => {
-                        u({ streamId: a, audio: b.canRequestAudioTrack });
-                    }),
-                    !0
-                );
-            case "captureScreenWithAudio":
-                return (
-                    (t.tab.url = t.url),
-                    chrome.desktopCapture.chooseDesktopMedia(["screen", "window", "tab", "audio"], t.tab, (a, b) => {
-                        u({ streamId: a, audio: b.canRequestAudioTrack });
-                    }),
-                    !0
+                    (displayStreams[v.tabId] = v.streamId),
+                    u({ success: !0 }),
+                    !1
                 );
             case "get-capture":
                 return u(n[(v && v.tabId) || (t.tab && t.tab.id)]), !1;
