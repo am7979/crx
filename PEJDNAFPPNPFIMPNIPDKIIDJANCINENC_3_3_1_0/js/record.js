@@ -1,8 +1,8 @@
 (() => {
     const a = ["video/webm; codecs=vp9", "video/webm; codecs=vp8", "video/x-matroska; codecs=h264"],
         b = { Stopped: 0, Starting: 1, Stopping: 2, Recording: 3, Paused: 4, Failed: 5 },
-        c = {};
-    let d;
+        c = {},
+        log = new Logger();
     class e {
         constructor(a = {}) {
             const c = () => {};
@@ -20,8 +20,7 @@
                 (this.onstop = c),
                 (this.onpause = c),
                 (this.onresume = c),
-                (this.onerror = c),
-                (d = chrome.runtime.getBackgroundPage().log);
+                (this.onerror = c);
         }
         get stream() {
             return this.mediaRecorder.stream;
@@ -115,7 +114,7 @@
             try {
                 this.blobs.push(a.data), (this.mediaSize += a.data.size);
             } catch (a) {
-                d.error("data available failed.", a.message);
+                log.error("data available failed.", a.message);
             }
         }
         started() {
