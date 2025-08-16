@@ -1,16 +1,7 @@
 var MicAccessGranted;
 (() => {
-    function a() {
-        return new Promise((a, b) => {
-            requestUserMedia({ audio: !0 })
-                .then((b) => {
-                    b.getAudioTracks()[0].stop(), (MicAccessGranted = !0), a();
-                })
-                .catch((a) => {
-                    q.error("Access to mic denied.", a.message), (MicAccessGranted = !1), b(a);
-                });
-        });
-    }
+    // The microphone access check is now handled in mic.html.
+    // Service worker no longer requests microphone permission directly.
     async function b(a, b) {
         const c = p.getAll(),
             d = new Capture(a, c);
@@ -195,6 +186,9 @@ var MicAccessGranted;
                     }), !0;
                 }
                 return u({ success: !1 }), !1;
+            case "mic-access":
+                MicAccessGranted = !!v.granted;
+                return u({ success: !0 }), !1;
             default:
                 return q.debug('unknown command "%s"', w), u({ error: "Invalid request" }), !1;
         }
@@ -275,11 +269,9 @@ var MicAccessGranted;
                 chrome.tabs.create({ url: "errors.html" });
             }
         }),
-        a().catch(() => {}),
         (globalThis.Settings = p),
         (globalThis.Records = o),
         (globalThis.log = q),
-        (globalThis.checkMicAccess = a),
         (globalThis.updateBadge = l),
         (globalThis.getCapture = function (a) {
             return n[a];

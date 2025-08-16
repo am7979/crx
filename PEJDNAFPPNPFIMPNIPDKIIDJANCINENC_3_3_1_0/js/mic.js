@@ -16,11 +16,13 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach((track) => track.stop());
+            chrome.runtime.sendMessage({ type: "mic-access", granted: true });
             if (info) {
                 info.innerHTML = "<p>Microphone access granted. You may close this tab.</p>";
             }
         } catch (err) {
             console.error("Access to microphone denied:", err);
+            chrome.runtime.sendMessage({ type: "mic-access", granted: false });
             if (info) {
                 info.style.display = "none";
             }
