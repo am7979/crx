@@ -84,11 +84,16 @@ var MicAccessGranted;
         const a = o.size;
         chrome.action.setBadgeText({ text: 0 < a ? `${a}` : "" });
     }
+    async function r() {
+        if (chrome.offscreen && !(await chrome.offscreen.hasDocument()))
+            await chrome.offscreen.createDocument({ url: "offscreen.html", reasons: ["AUDIO_PLAYBACK"], justification: "play notification sounds" });
+    }
     function m(a) {
         const iconUrl = chrome.runtime.getURL("icon/skyroom-icon-128.png");
         chrome.notifications.create(null, { type: "basic", title: "Error", message: a, contextMessage: "Click for details", iconUrl, isClickable: !1 });
-        const b = new Audio();
-        (b.src = chrome.runtime.getURL("sound/notify.mp3")), b.play();
+        r().then(() => {
+            chrome.runtime.sendMessage({ type: "playSound", file: "sound/notify.mp3" });
+        });
     }
     const n = {};
     let o, p;
