@@ -14,7 +14,7 @@ var MicAccessGranted;
     async function b(a, b) {
         const c = p.getAll(),
             d = new Capture(a, c);
-        (d.onstart = f), (d.onstop = g), (d.onpause = h), (d.onresume = i), (d.onerror = j), (n[a.id] = d);
+        (d.onstart = f), (d.onstop = g), (d.onpause = h), (d.onresume = i), (d.onerror = j), (n[a.id] = d), saveActiveRecords();
         try {
             return await d.start(b);
         } catch (b) {
@@ -36,7 +36,7 @@ var MicAccessGranted;
         return !!(n[a] instanceof Capture) && (n[a].record.resume(), !0);
     }
     function f(a) {
-        q.debug("Record started."), chrome.tabs.sendMessage(a, { type: "recordStarted", data: { tabId: a } });
+        q.debug("Record started."), chrome.tabs.sendMessage(a, { type: "recordStarted", data: { tabId: a } }), saveActiveRecords();
     }
     function g(a) {
         q.debug("Record stopped.");
@@ -61,16 +61,16 @@ var MicAccessGranted;
                 resolution: a.resolution,
                 duration: b.duration,
             };
-        o.set(c, e), b.url && b.filename && chrome.tabs.create({ url: `preview.html#${c}` }), delete n[d], l(), chrome.tabs.sendMessage(d, { type: "recordStopped", data: e });
+        o.set(c, e), b.url && b.filename && chrome.tabs.create({ url: `preview.html#${c}` }), delete n[d], l(), chrome.tabs.sendMessage(d, { type: "recordStopped", data: e }), saveActiveRecords();
     }
     function h(a) {
-        q.debug("Record paused."), chrome.tabs.sendMessage(a, { type: "recordPaused" });
+        q.debug("Record paused."), chrome.tabs.sendMessage(a, { type: "recordPaused" }), saveActiveRecords();
     }
     function i(a) {
-        q.debug("Record resumed."), chrome.tabs.sendMessage(a, { type: "recordResumed" });
+        q.debug("Record resumed."), chrome.tabs.sendMessage(a, { type: "recordResumed" }), saveActiveRecords();
     }
     function j(a, b = chrome.runtime.lastError) {
-        q.error(b.message), m("Recording failed"), a && (chrome.tabs.update(a, { active: !0 }), chrome.tabs.sendMessage(a, { type: "recordFailed" })), delete n[a];
+        q.error(b.message), m("Recording failed"), a && (chrome.tabs.update(a, { active: !0 }), chrome.tabs.sendMessage(a, { type: "recordFailed" })), delete n[a], saveActiveRecords();
     }
     function k(a) {
         const b = o.getAll();
@@ -96,6 +96,37 @@ var MicAccessGranted;
         });
     }
     const n = {};
+    const ACTIVE_KEY = "activeRecords";
+    chrome.storage.session.get(ACTIVE_KEY, (res) => {
+        res && res[ACTIVE_KEY] && Object.assign(n, res[ACTIVE_KEY]);
+    });
+    function saveActiveRecords() {
+        const data = {};
+        for (const id in n) {
+            const c = n[id];
+            data[id] = {
+                tab: c.tab,
+                url: c.url,
+                title: c.title,
+                icon: c.icon,
+                options: c.options,
+                resolution: c.resolution,
+                record: c.record
+                    ? {
+                          state: c.record.state,
+                          startTime: c.record.startTime,
+                          stopTime: c.record.stopTime,
+                          duration: c.record.duration,
+                          filename: c.record.filename,
+                          fileExt: c.record.fileExt,
+                          url: c.record.url,
+                          downloadId: c.record.downloadId,
+                      }
+                    : void 0,
+            };
+        }
+        chrome.storage.session.set({ [ACTIVE_KEY]: data });
+    }
     let o, p;
     const q = new Logger();
     chrome.runtime.onMessage.addListener((s, t, u) => {
