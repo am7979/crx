@@ -16,20 +16,32 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach((track) => track.stop());
-            chrome.runtime.sendMessage({ type: "mic-access", granted: true });
+            chrome.runtime.sendMessage(chrome.runtime.id, { type: "mic-access", granted: true });
             if (info) {
                 info.innerHTML = "<p>Microphone access granted. You may close this tab.</p>";
             }
+            if (error) {
+                error.style.display = "none";
+            }
         } catch (err) {
             console.error("Access to microphone denied:", err);
-            chrome.runtime.sendMessage({ type: "mic-access", granted: false });
+            chrome.runtime.sendMessage(chrome.runtime.id, { type: "mic-access", granted: false });
             if (info) {
                 info.style.display = "none";
             }
             if (error) {
                 error.style.display = "block";
+                const msg = document.getElementById("mic_error_msg");
+                if (msg) {
+                    msg.textContent = `Access to your microphone failed: ${err.message}`;
+                }
             }
         }
+    }
+
+    const retry = document.getElementById("retry_mic");
+    if (retry) {
+        retry.addEventListener("click", requestMic);
     }
 
     requestMic();
