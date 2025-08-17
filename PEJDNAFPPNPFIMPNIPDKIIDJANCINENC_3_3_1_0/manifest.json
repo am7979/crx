@@ -63,7 +63,8 @@
         "js/offscreen.js"
       ],
       "matches": [
-        "<all_urls>"
+        "https://*/*",
+        "http://*/*"
       ]
     }
   ]
