@@ -45,7 +45,8 @@
         "assets/*"
       ],
       "matches": [
-        "<all_urls>"
+        "https://*/*",
+        "http://*/*"
       ]
     }
   ],
