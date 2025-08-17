@@ -37,34 +37,27 @@
                         }
                         b();
                     };
-                    if ("function" == typeof chrome.tabCapture.getMediaStreamId)
-                        chrome.tabCapture.getMediaStreamId({ targetTabId: d.id }, async (h) => {
-                            if (chrome.runtime.lastError) return void c(chrome.runtime.lastError);
-                            const i = {};
-                            a.video &&
-                                (i.video = {
-                                    mandatory: {
-                                        chromeMediaSource: "tab",
-                                        chromeMediaSourceId: h,
-                                        maxWidth: d.width,
-                                        maxHeight: d.height,
-                                    },
-                                });
-                            a.audio &&
-                                (i.audio = {
-                                    mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: h },
-                                });
-                            if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia))
-                                return c(new Error("getUserMedia API is not available."));
+                    if (chrome.tabCapture && "function" == typeof chrome.tabCapture.capture)
+                        chrome.tabCapture.capture({ audio: a.audio, video: a.video }, (h) => {
+                            if (chrome.runtime.lastError) return c(chrome.runtime.lastError);
+                            if (!h) return c(new Error("Failed to capture tab."));
+                            g(h);
+                        });
+                    else if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
+                        (async () => {
                             try {
-                                g(await navigator.mediaDevices.getUserMedia(i));
+                                const h = await navigator.mediaDevices.getDisplayMedia({
+                                    video: a.video,
+                                    audio: a.audio,
+                                });
+                                g(h);
                             } catch (a) {
                                 if ("NotAllowedError" === a.name || "PermissionDeniedError" === a.name)
                                     return c(new Error("User cancelled tab capture."));
                                 c(a);
                             }
-                        });
-                    else c(new Error("tabCapture API is not available."));
+                        })();
+                    else c(new Error("No capture method available."));
             });
         }
         recordStream(a) {
