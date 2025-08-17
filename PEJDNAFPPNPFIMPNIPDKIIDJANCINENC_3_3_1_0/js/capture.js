@@ -8,11 +8,9 @@
             return new Promise((b, c) => {
                 const d = this.tab;
                 (d && d.id) || c(new Error("Invalid tab data."));
-                const e = [],
-                    f = { audio: a.audio, video: a.video };
+                const e = [];
                 (this.options.audio = a.audio),
-                    (this.options.video = a.video),
-                    a.video && (f.videoConstraints = { mandatory: { chromeMediaSource: "tab", maxWidth: d.width, maxHeight: d.height } });
+                    (this.options.video = a.video);
                 const g = async (d) => {
                         if (chrome.runtime.lastError) return void c(chrome.runtime.lastError);
                         const f = d.getVideoTracks(),
@@ -39,28 +37,30 @@
                         }
                         b();
                     };
-                    if ("function" == typeof chrome.tabCapture.capture)
-                        chrome.tabCapture.capture(f, g);
-                    else if ("function" == typeof chrome.tabCapture.getMediaStreamId)
+                    if ("function" == typeof chrome.tabCapture.getMediaStreamId)
                         chrome.tabCapture.getMediaStreamId({ targetTabId: d.id }, async (h) => {
                             if (chrome.runtime.lastError) return void c(chrome.runtime.lastError);
+                            const i = {};
+                            a.video &&
+                                (i.video = {
+                                    mandatory: {
+                                        chromeMediaSource: "tab",
+                                        chromeMediaSourceId: h,
+                                        maxWidth: d.width,
+                                        maxHeight: d.height,
+                                    },
+                                });
+                            a.audio &&
+                                (i.audio = {
+                                    mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: h },
+                                });
+                            if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia))
+                                return c(new Error("getUserMedia API is not available."));
                             try {
-                                const i = {};
-                                a.video &&
-                                    (i.video = {
-                                        mandatory: {
-                                            chromeMediaSource: "tab",
-                                            chromeMediaSourceId: h,
-                                            maxWidth: d.width,
-                                            maxHeight: d.height,
-                                        },
-                                    });
-                                a.audio &&
-                                    (i.audio = {
-                                        mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: h },
-                                    });
-                                g(await requestUserMedia(i));
+                                g(await navigator.mediaDevices.getUserMedia(i));
                             } catch (a) {
+                                if ("NotAllowedError" === a.name || "PermissionDeniedError" === a.name)
+                                    return c(new Error("User cancelled tab capture."));
                                 c(a);
                             }
                         });
