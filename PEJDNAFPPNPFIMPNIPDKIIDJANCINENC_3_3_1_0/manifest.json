@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "109",
   "name": "Skyroom Screen Sharing and Recording",
   "short_name": "Skyroom",
   "description": "Allows to share your entire screen or a specific window in Skyroom application. It also provides tab recording.",
