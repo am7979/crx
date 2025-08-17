@@ -89,7 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (a)
             try {
                 const b = await navigator.mediaDevices.getDisplayMedia({ video: !0, audio: !0 });
-                chrome.runtime.sendMessage({ type: "register-stream", options: { tabId: t.id, streamId: b.id } });
                 b.getTracks().forEach((a) => a.stop());
             } catch (b) {
                 this.removeClass("active"), (q.captureScreen = !1);
