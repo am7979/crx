@@ -129,7 +129,6 @@ var MicAccessGranted;
     }
     let o, p;
     const q = new Logger();
-    const displayStreams = {};
     chrome.runtime.onMessage.addListener((s, t, u) => {
         if (t.id !== chrome.runtime.id) return !1;
         let v,
@@ -138,12 +137,6 @@ var MicAccessGranted;
         switch (w) {
             case "getVersion":
                 return u({ version: chrome.runtime.getManifest().version }), !1;
-            case "register-stream":
-                return (
-                    (displayStreams[v.tabId] = v.streamId),
-                    u({ success: !0 }),
-                    !1
-                );
             case "get-capture":
                 return u(n[(v && v.tabId) || (t.tab && t.tab.id)]), !1;
             case "get-settings":
