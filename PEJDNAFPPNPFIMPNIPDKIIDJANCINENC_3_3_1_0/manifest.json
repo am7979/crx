@@ -13,8 +13,10 @@
     "contextMenus",
     "downloads",
     "notifications",
-    "microphone",
     "offscreen"
+  ],
+  "optional_permissions": [
+    "microphone"
   ],
   "update_url": "https://clients2.google.com/service/update2/crx",
   "version": "3.3.2",

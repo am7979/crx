@@ -14,6 +14,22 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         try {
+            const granted = await chrome.permissions.request({ permissions: ["microphone"] });
+            if (!granted) {
+                console.error("Microphone permission denied");
+                chrome.runtime.sendMessage(chrome.runtime.id, { type: "mic-access", granted: false });
+                if (info) {
+                    info.style.display = "none";
+                }
+                if (error) {
+                    error.style.display = "block";
+                    const msg = document.getElementById("mic_error_msg");
+                    if (msg) {
+                        msg.textContent = "Microphone permission denied.";
+                    }
+                }
+                return;
+            }
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach((track) => track.stop());
             chrome.runtime.sendMessage(chrome.runtime.id, { type: "mic-access", granted: true });
