@@ -61,10 +61,13 @@ document.addEventListener("DOMContentLoaded", () => {
             (r.$timer.innerHTML = ""),
             r.$title.show();
     }
-    function w() {
-        return requestUserMedia({ audio: !0 }).then((a) => {
-            a.getAudioTracks()[0].stop(), (v = !0);
-        });
+    async function w() {
+        const granted = await chrome.permissions.request({ permissions: ["microphone"] });
+        if (!granted) {
+            throw new Error("Microphone permission denied");
+        }
+        const a = await requestUserMedia({ audio: !0 });
+        a.getAudioTracks()[0].stop(), (v = !0);
     }
     function d() {
         this.hasClass("active")
