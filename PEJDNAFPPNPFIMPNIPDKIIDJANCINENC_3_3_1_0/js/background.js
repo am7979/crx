@@ -1,6 +1,12 @@
 var MicAccessGranted;
-(() => {
-    // The microphone access check is now handled in mic.html.
+(async () => {
+    globalThis.MicAccessGranted = MicAccessGranted = await chrome.permissions.contains({ permissions: ["microphone"] });
+    chrome.permissions.onRemoved.addListener((rem) => {
+        if (rem.permissions && rem.permissions.includes("microphone")) {
+            globalThis.MicAccessGranted = MicAccessGranted = !1;
+        }
+    });
+    // The microphone access request is handled in mic.html.
     // Service worker no longer requests microphone permission directly.
     async function b(a, b) {
         const c = p.getAll(),
@@ -140,7 +146,7 @@ var MicAccessGranted;
             case "get-capture":
                 return u(n[(v && v.tabId) || (t.tab && t.tab.id)]), !1;
             case "get-settings":
-                return u({ settings: p.getAll(), mic: MicAccessGranted }), !1;
+                return u({ settings: p.getAll(), mic: globalThis.MicAccessGranted }), !1;
             case "set-setting":
                 return p.set(v.key, v.value), u({ success: !0 }), !1;
             case "startRecord":
@@ -171,7 +177,7 @@ var MicAccessGranted;
                 }
                 return u({ success: !1 }), !1;
             case "mic-access":
-                MicAccessGranted = !!v.granted;
+                globalThis.MicAccessGranted = MicAccessGranted = !!v.granted;
                 return u({ success: !0 }), !1;
             default:
                 return q.debug('unknown command "%s"', w), u({ error: "Invalid request" }), !1;
