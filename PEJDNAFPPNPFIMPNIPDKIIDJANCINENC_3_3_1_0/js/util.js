@@ -36,3 +36,8 @@ function requestUserMedia(a) {
     console.error("getUserMedia on your browser is not supported");
     return Promise.reject(new Error("getUserMedia is not supported"));
 }
+
+globalThis.formatBytes = formatBytes;
+globalThis.formatSeconds = formatSeconds;
+globalThis.formatString = formatString;
+globalThis.requestUserMedia = requestUserMedia;
