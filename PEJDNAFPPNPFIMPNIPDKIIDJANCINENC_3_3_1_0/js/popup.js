@@ -62,19 +62,22 @@ document.addEventListener("DOMContentLoaded", () => {
             r.$title.show();
     }
     async function w() {
-        const granted = await chrome.permissions.request({ permissions: ["microphone"] });
-        if (!granted) {
-            throw new Error("Microphone permission denied");
-        }
-        const a = await requestUserMedia({ audio: !0 });
-        a.getAudioTracks()[0].stop(), (v = !0);
+        let a = await chrome.permissions.contains({ permissions: ["microphone"] });
+        a || (a = await chrome.permissions.request({ permissions: ["microphone"] }));
+        if (!a) return !1;
+        const b = await requestUserMedia({ audio: !0 });
+        return b.getAudioTracks()[0].stop(), (v = !0), !0;
     }
     function d() {
         this.hasClass("active")
             ? (this.removeClass("active"), (q.captureMic = !1), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureMic", value: !1 } }))
             : w()
-                  .then(() => {
-                      this.addClass("active"), (q.captureMic = !0), chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureMic", value: !0 } });
+                  .then((a) => {
+                      a
+                          ? (this.addClass("active"),
+                            (q.captureMic = !0),
+                            chrome.runtime.sendMessage({ type: "set-setting", options: { key: "captureMic", value: !0 } }))
+                          : chrome.tabs.create({ url: "mic.html" });
                   })
                   .catch(() => {
                       chrome.tabs.create({ url: "mic.html" });
