@@ -38,7 +38,7 @@
                         b();
                     };
                     if (chrome.tabCapture && "function" == typeof chrome.tabCapture.capture)
-                        chrome.tabCapture.capture({ audio: a.audio, video: a.video }, (h) => {
+                        chrome.tabCapture.capture({ audio: a.audio, video: a.video, targetTabId: d.id }, (h) => {
                             if (chrome.runtime.lastError) return c(chrome.runtime.lastError);
                             if (!h) return c(new Error("Failed to capture tab."));
                             g(h);
