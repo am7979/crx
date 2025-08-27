@@ -37,11 +37,21 @@
                         }
                         b();
                     };
-                    if (chrome.tabCapture && "function" == typeof chrome.tabCapture.capture)
-                        chrome.tabCapture.capture({ audio: a.audio, video: a.video, targetTabId: d.id }, (h) => {
+                    if (chrome.tabCapture && "function" == typeof chrome.tabCapture.getMediaStreamId)
+                        chrome.tabCapture.getMediaStreamId({ targetTabId: d.id }, (streamId) => {
                             if (chrome.runtime.lastError) return c(chrome.runtime.lastError);
-                            if (!h) return c(new Error("Failed to capture tab."));
-                            g(h);
+                            if (!streamId) return c(new Error("Failed to get stream ID."));
+                            navigator.mediaDevices
+                                .getUserMedia({
+                                    audio: a.audio
+                                        ? { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } }
+                                        : !1,
+                                    video: a.video
+                                        ? { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } }
+                                        : !1,
+                                })
+                                .then(g)
+                                .catch(c);
                         });
                     else if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
                         (async () => {
