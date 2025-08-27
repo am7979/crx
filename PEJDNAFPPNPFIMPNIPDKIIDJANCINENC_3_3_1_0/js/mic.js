@@ -14,7 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         try {
-            const granted = await chrome.permissions.request({ permissions: ["microphone"] });
+            const granted =
+                (await chrome.permissions.contains({ permissions: ["microphone"] })) ||
+                (await chrome.permissions.request({ permissions: ["microphone"] }));
             if (!granted) {
                 console.error("Microphone permission denied");
                 chrome.runtime.sendMessage(chrome.runtime.id, { type: "mic-access", granted: false });
