@@ -60,6 +60,9 @@ document.addEventListener("DOMContentLoaded", () => {
         retry.addEventListener("click", requestMic);
     }
 
-    requestMic();
+    const grant = document.getElementById("grant_mic");
+    if (grant) {
+        grant.addEventListener("click", requestMic);
+    }
 });
 
